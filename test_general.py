@@ -35,3 +35,10 @@ def test_link_with_target():
     expected = "Please click <http://xxx.com/t.html|here>"
     output = HTMLSlacker(html).get_output()
     assert(output == expected)
+
+
+def test_word_after_bold():
+    assert HTMLSlacker('<strong>Hello</strong>A').get_output() == '*Hello* A'
+    assert HTMLSlacker('<b>Hello</b>2').get_output() == '*Hello* 2'
+    assert HTMLSlacker('<b>Hello</b>!').get_output() == '*Hello*!'
+    assert HTMLSlacker('<b>Hello</b> there').get_output() == '*Hello* there'

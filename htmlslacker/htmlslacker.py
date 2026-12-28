@@ -24,6 +24,8 @@ class HTMLSlacker(HTMLParser):
             HTMLParser.__init__(self, *args, **kwargs)
         self.skip = False
 
+        self.after_bold = False
+
         # slackified string
         self.output = ''
 
@@ -40,6 +42,7 @@ class HTMLSlacker(HTMLParser):
         :param attrs: we need to recover attributes of anchor
         :return:
         """
+        self.after_bold = False
         if tag == 'br' or tag == 'p':
             self.output += LINEBR
         if tag == 'b' or tag == 'strong':
@@ -62,7 +65,8 @@ class HTMLSlacker(HTMLParser):
         :param tag: endtag. Close tag via markdown
         :return:
         """
-        if tag == 'b' or tag == 'strong':
+        self.after_bold = tag in ('b', 'strong')
+        if self.after_bold:
             self.output += '*'
         if tag == 'i' or tag == 'em':
             self.output += '_'
@@ -80,6 +84,9 @@ class HTMLSlacker(HTMLParser):
         :return:
         """
         if not self.skip:
+            if self.after_bold and data[:1].isalnum():
+                self.output += ' '
+            self.after_bold = False
             self.output += data
 
     def handle_comment(self, data):
